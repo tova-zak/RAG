@@ -18,7 +18,7 @@ pip install -r requirements.txt
 python -m rag.ingest
 ```
 
-התוצאה נשמרת ב-`output/documents.json`. קובצי `data/docs` אינם עולים ל-GitHub, ולכן כל אחת מעתיקה אותם אליה.
+התוצאה נשמרת ב-`output/chunks.json`, ועותק נוח לקריאה ב-`output/chunks.md`. קובצי `data/docs` אינם עולים ל-GitHub, ולכן כל אחת מעתיקה אותם אליה.
 
 ## בדיקות
 
@@ -31,6 +31,7 @@ python -m pytest
 - `rag/` – קוד המערכת
   - `config.py` – נתיבים
   - `loader.py` – חילוץ טקסט מ-PDF, DOCX, TXT, MD
+  - `chunker.py` – חלוקה לקטעים לפי כותרות
   - `ingest.py` – הרצת השלב הראשון
 - `tests/` – בדיקות אוטומטיות
 - `planning/` – החלטות תכנון ושאלות בדיקה
@@ -41,7 +42,7 @@ python -m pytest
 ## שלבים
 
 - [x] חילוץ טקסט
-- [ ] חלוקה לקטעים (השיטה עוד לא נקבעה)
+- [x] חלוקה לקטעים לפי כותרות
 - [ ] יצירת embeddings
 - [ ] שמירה במאגר וקטורי
 - [ ] שליפת קטעים לפי שאלה

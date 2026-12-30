@@ -1,12 +1,18 @@
-"""Stage 1: data/docs/ -> text -> output/documents.json
+"""Stage 1: data/docs/ -> text -> chunks -> output/chunks.json
 
 Run with: python -m rag.ingest
 """
 import json
 import sys
 
-from rag.config import DATA_DIR, DOCUMENTS_FILE
+from rag.chunker import split_document
+from rag.config import CHUNKS_FILE, DATA_DIR, INTERNAL_SECTIONS, PREVIEW_FILE
 from rag.loader import SUPPORTED, read_file
+
+
+def _preview(chunk: dict) -> str:
+    fields = "\n".join(f"- {key}: {value}" for key, value in chunk["metadata"].items())
+    return f"**{chunk['id']}**\n\n{fields}\n\n{chunk['text']}\n"
 
 
 def main() -> None:
@@ -14,7 +20,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 
-    documents = []
+    chunks = []
     for path in sorted(DATA_DIR.rglob("*")):
         if not path.is_file():
             continue
@@ -23,21 +29,25 @@ def main() -> None:
             print(f"SKIPPED  {source} (unsupported type)")
             continue
         try:
-            text = read_file(path)
+            parts = split_document(source, read_file(path), INTERNAL_SECTIONS)
         except Exception as error:  # one bad file must not stop the rest
             print(f"FAILED   {source}: {error}")
             continue
-        if not text.strip():
-            print(f"EMPTY    {source} (scanned file? needs OCR)")
-            continue
-        documents.append({"source": source, "text": text})
-        print(f"OK       {source}: {len(text)} characters")
+        chunks.extend(parts)
+        print(f"OK       {source}: {len(parts)} chunks")
 
-    DOCUMENTS_FILE.parent.mkdir(exist_ok=True)
-    DOCUMENTS_FILE.write_text(
-        json.dumps(documents, ensure_ascii=False, indent=2), encoding="utf-8"
+    # A renamed heading must not silently turn an internal section public.
+    found = {(c["metadata"]["source"], c["metadata"]["section"]) for c in chunks}
+    missing = INTERNAL_SECTIONS - found
+    if missing:
+        sys.exit(f"Nothing saved. Internal sections not found: {sorted(missing)}")
+
+    CHUNKS_FILE.parent.mkdir(exist_ok=True)
+    CHUNKS_FILE.write_text(
+        json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Saved {len(documents)} documents to {DOCUMENTS_FILE}")
+    PREVIEW_FILE.write_text("\n---\n\n".join(map(_preview, chunks)), encoding="utf-8")
+    print(f"Saved {len(chunks)} chunks to {CHUNKS_FILE}")
 
 
 if __name__ == "__main__":
