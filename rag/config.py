@@ -14,3 +14,9 @@ INTERNAL_SECTIONS = {
     ("07-registered-associations.md", "עמותה אחרת עם שם דומה"),
     ("10-scholarships-office.md", "מי זכאי למענק"),
 }
+
+CHROMA_DIR = ROOT / "chroma_db"
+COLLECTION = "keren_docs"
+EMBED_MODEL = "text-embedding-3-small"
+LLM_MODEL = "gpt-6-luna"
+TOP_K = 6

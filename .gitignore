@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 .env
 output/
+chroma_db/
 # המסמכים וחומרי הקורס נשארים במחשב ולא עולים ל-GitHub
 data/
 course-materials/
