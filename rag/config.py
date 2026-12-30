@@ -20,3 +20,7 @@ COLLECTION = "keren_docs"
 EMBED_MODEL = "text-embedding-3-small"
 LLM_MODEL = "gpt-6-luna"
 TOP_K = 6
+NUM_QUERIES = 4  # the original question + 3 generated ones; 1 = off
+
+EVAL_FILE = ROOT / "planning" / "eval-questions.json"
+EVAL_REPORT = ROOT / "output" / "eval.md"
