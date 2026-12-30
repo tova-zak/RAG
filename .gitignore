@@ -3,6 +3,6 @@ __pycache__/
 .pytest_cache/
 .env
 output/
-# חומרי הלימוד נשארים במחשב ולא עולים ל-GitHub
-data/*
-!data/sample.txt
+# המסמכים וחומרי הקורס נשארים במחשב ולא עולים ל-GitHub
+data/
+course-materials/
